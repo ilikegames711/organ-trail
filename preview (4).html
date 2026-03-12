@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Oregon Trail Survival</title>
+<style>
+body{
+background:#2e2b22;
+color:white;
+font-family:Arial;
+text-align:center;
+padding:30px;
+}
+button{
+padding:10px;
+margin:6px;
+font-size:16px;
+width:260px;
+}
+#stats{margin-bottom:20px;}
+</style>
+</head>
+<body>
+
+<h1>Oregon Trail Survival</h1>
+
+<div id="stats">
+❤️ Health: <span id="health">100</span> |
+🍗 Food: <span id="food">100</span> |
+💧 Water: <span id="water">100</span> |
+🐎 Wagon: <span id="wagon">100</span><br><br>
+Miles Traveled: <span id="miles">0</span>
+</div>
+
+<h2 id="event">Press Start to Begin Your Journey</h2>
+<p id="story"></p>
+
+<div id="choices"></div>
+
+<button onclick="startGame()">Start Journey</button>
+
+<script>
+
+let player={
+health:100,
+food:100,
+water:100,
+wagon:100
+}
+
+let miles=0
+
+const events=[
+
+{
+text:"You reach a wide river.",
+choices:[
+["Ford the river",{health:-15,wagon:-10},"The wagon struggles through the water but you make it."],
+["Search for bridge",{food:-5,water:-5},"After hours you find a safe bridge."],
+["Float wagon",{wagon:-20},"The wagon crosses but parts break."],
+["Turn back",{food:-10},"You lose time finding another crossing."]
+]
+},
+
+{
+text:"You see deer grazing.",
+choices:[
+["Hunt",{food:25},"You hunt successfully and gather meat."],
+["Ignore",{food:-5},"You continue down the trail."],
+["Stalk carefully",{food:15},"You quietly hunt one deer."],
+["Scare them",{food:-3},"They run away."]
+]
+},
+
+{
+text:"A wagon wheel breaks.",
+choices:[
+["Repair",{wagon:15,food:-5},"You repair the wheel with spare wood."],
+["Push wagon",{health:-10},"You push the wagon and become exhausted."],
+["Search for parts",{food:-5},"You gather materials to repair it."],
+["Keep going",{wagon:-20},"The wagon suffers more damage."]
+]
+},
+
+{
+text:"Storm clouds roll in.",
+choices:[
+["Push forward",{health:-10},"You travel through harsh wind and rain."],
+["Take shelter",{food:-5},"You wait until the storm passes."],
+["Set camp",{health:10,food:-5},"You rest and recover strength."],
+["Travel slowly",{food:-3,water:-3},"You carefully continue through mud."]
+]
+}
+
+]
+
+function startGame(){
+nextEvent()
+}
+
+function update(){
+health.textContent=player.health
+food.textContent=player.food
+water.textContent=player.water
+wagon.textContent=player.wagon
+miles.textContent=miles
+}
+
+function nextEvent(){
+
+let e=events[Math.floor(Math.random()*events.length)]
+
+event.textContent=e.text
+
+let html=""
+
+e.choices.forEach((c,i)=>{
+html+=`<button onclick="choose(${i},${JSON.stringify(e.choices).replace(/"/g,'&quot;')})">${c[0]}</button>`
+})
+
+choices.innerHTML=html
+
+}
+
+function choose(i,data){
+
+let c=data[i]
+
+let effect=c[1]
+
+player.health+=(effect.health||0)
+player.food+=(effect.food||0)
+player.water+=(effect.water||0)
+player.wagon+=(effect.wagon||0)
+
+miles+=50
+
+player.food-=3
+player.water-=3
+
+story.textContent=c[2]
+
+update()
+
+if(player.health<=0||player.food<=0||player.water<=0||player.wagon<=0){
+
+event.textContent="Your wagon can go no further. Your journey ends."
+choices.innerHTML=""
+return
+}
+
+if(miles>=1000){
+event.textContent="You reached Oregon! Your journey is complete!"
+choices.innerHTML=""
+return
+}
+
+setTimeout(()=>{
+story.textContent=""
+nextEvent()
+},2500)
+
+}
+
+update()
+
+</script>
+
+</body>
+</html>
